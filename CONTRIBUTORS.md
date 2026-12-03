@@ -10,6 +10,7 @@
 * [German Martinez Ayuso](https://github.com/germa89)
 * [Kathy Pippert](https://github.com/PipKat)
 * [Kerry McAdams](https://github.com/klmcadams)
+* [Mads Bisgaard](https://github.com/mads-bisgaard)
 * [Maxime Rey](https://github.com/MaxJPRey)
 * [Muhammed Adedigba](https://github.com/moe-ad)
 * [Roberto Pastor Muela](https://github.com/RobPasMue)
