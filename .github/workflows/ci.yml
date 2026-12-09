@@ -94,9 +94,6 @@ jobs:
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
           checkout: false
-          # texlive-fonts-extra provides the fontawesome5 LaTeX package used
-          # to render ":fa:" icons (sphinx-design) in the PDF output.
-          dependencies: "texlive-fonts-extra"
 
   package:
     name: "Package library"
