@@ -20,10 +20,12 @@ import ast
 import code
 import json
 import sys
+import traceback
 import types
 import uuid
 
 _MARKER_PREFIX = "___EXECUTION_COMPLETE___:"
+_SCRIPT_FILENAME = "<script>"
 
 
 def main():
@@ -62,21 +64,46 @@ def main():
             except BaseException:
                 # Submitted code, including its display hook, must not stop the worker.
                 success = False
-                interpreter.showtraceback()
+                _show_traceback()
 
         marker = f"\n{_MARKER_PREFIX}{request_id}:{json.dumps(success)}"
         print(marker, file=sys.stdout, flush=True)
         print(marker, file=sys.stderr, flush=True)
 
 
+def _show_traceback() -> None:
+    """Print the active exception without the worker's own frames.
+
+    The submitted snippet is the only code the caller knows about, so the traceback starts at
+    the first frame belonging to the snippet. If there is no such frame, the full traceback is
+    shown rather than hiding potentially useful information.
+    """
+    exc = sys.exception()
+    if exc is None:
+        return
+    trimmed = exc.__traceback__
+    while trimmed is not None and trimmed.tb_frame.f_code.co_filename != _SCRIPT_FILENAME:
+        trimmed = trimmed.tb_next
+    if trimmed is not None:
+        exc = exc.with_traceback(trimmed)
+    
+    # Record the error in sys.last_* (as code.InteractiveInterpreter does) so later
+    # snippets can inspect it, e.g. with traceback.print_last().
+    sys.last_exc = sys.last_value = exc
+    sys.last_type = type(exc)
+    sys.last_traceback = exc.__traceback__
+    
+    traceback.print_exception(exc)
+
+
 def _run_code(interpreter: code.InteractiveInterpreter, source: str) -> None:
     """Run Python code with user permissions, not sandboxing, and display its final expression."""
-    code_object = interpreter.compile(source, "<script>", "exec")
+    code_object = interpreter.compile(source, _SCRIPT_FILENAME, "exec")
     if code_object is None:
         raise SyntaxError("Incomplete Python snippet")
 
     try:
-        tree = ast.parse(source, filename="<script>")
+        tree = ast.parse(source, filename=_SCRIPT_FILENAME)
     except SyntaxError:
         # Running the submitted snippet is this worker's sole purpose, not a sandbox
         # escape; the AST-based display-hook path below cannot handle sources that
@@ -94,9 +121,11 @@ def _run_code(interpreter: code.InteractiveInterpreter, source: str) -> None:
     expression = ast.Expression(tree.body[-1].value)
     prefix = ast.Module(body=tree.body[:-1], type_ignores=tree.type_ignores)
     flags = interpreter.compile.compiler.flags
-    expression_code = compile(expression, "<script>", "eval", flags=flags, dont_inherit=True)
+    expression_code = compile(expression, _SCRIPT_FILENAME, "eval", flags=flags, dont_inherit=True)
     prefix_code = (
-        compile(prefix, "<script>", "exec", flags=flags, dont_inherit=True) if prefix.body else None
+        compile(prefix, _SCRIPT_FILENAME, "exec", flags=flags, dont_inherit=True)
+        if prefix.body
+        else None
     )
     if prefix_code is not None:
         # Run the statements preceding the final expression; intentional, as above.
