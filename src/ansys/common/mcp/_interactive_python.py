@@ -86,13 +86,13 @@ def _show_traceback() -> None:
         trimmed = trimmed.tb_next
     if trimmed is not None:
         exc = exc.with_traceback(trimmed)
-    
+
     # Record the error in sys.last_* (as code.InteractiveInterpreter does) so later
     # snippets can inspect it, e.g. with traceback.print_last().
     sys.last_exc = sys.last_value = exc
     sys.last_type = type(exc)
     sys.last_traceback = exc.__traceback__
-    
+
     traceback.print_exception(exc)
 
 
