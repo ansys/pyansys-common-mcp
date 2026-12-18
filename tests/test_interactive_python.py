@@ -111,6 +111,69 @@ def test_interpreter_reports_exceptions_and_continues(run_interpreter):
     assert "SystemExit: 2" in result.stderr
 
 
+def test_traceback_only_references_submitted_snippet(run_interpreter):
+    """Tracebacks hide the worker's implementation details."""
+    result = run_interpreter(
+        [
+            _request("print(1)\nprint(2)\nprint(3)\nerror\nprint(4)", "1" * 32),
+            _request("2 + 2\nundefined_name", "2" * 32),
+            _request("def f():\n    raise ValueError('x')\nf()", "3" * 32),
+        ]
+    )
+
+    assert "_interactive_python" not in result.stderr
+    assert "_run_code" not in result.stderr
+    assert result.stderr.count("Traceback (most recent call last):") == 3
+    assert 'File "<script>", line 4, in <module>\nNameError' in result.stderr
+    assert 'File "<script>", line 2, in f' in result.stderr
+    assert result.stdout.startswith("1\n2\n3\n")
+
+
+def test_last_exception_is_available_to_later_snippets(run_interpreter):
+    """Later snippets can inspect the previous error without seeing worker frames."""
+    result = run_interpreter(
+        [
+            _request("raise ValueError('first')", "1" * 32),
+            _request(
+                "import sys, traceback\n"
+                "print(type(sys.last_exc).__name__, sys.last_value is sys.last_exc)\n"
+                "print(sys.last_type.__name__)\n"
+                "traceback.print_last()",
+                "2" * 32,
+            ),
+        ]
+    )
+
+    assert "ValueError True\nValueError\n" in result.stdout
+    assert f"___EXECUTION_COMPLETE___:{'2' * 32}:true" in result.stdout
+    assert result.stderr.count("ValueError: first") == 2
+    assert "_interactive_python" not in result.stderr
+
+
+def test_traceback_falls_back_to_full_traceback_without_snippet_frame(capsys):
+    """Without a snippet frame, nothing is hidden from the traceback."""
+
+    def fail():
+        raise RuntimeError("outside the snippet")
+
+    try:
+        fail()
+    except RuntimeError:
+        _interactive_python._show_traceback()
+
+    stderr = capsys.readouterr().err
+    assert "in test_traceback_falls_back_to_full_traceback_without_snippet_frame" in stderr
+    assert "in fail" in stderr
+    assert "RuntimeError: outside the snippet" in stderr
+
+
+def test_show_traceback_without_active_exception_prints_nothing(capsys):
+    """Calling it outside an exception handler is a no-op."""
+    _interactive_python._show_traceback()
+
+    assert capsys.readouterr().err == ""
+
+
 @pytest.mark.parametrize(
     "source, stdout, diagnostic",
     [

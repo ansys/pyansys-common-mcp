@@ -44,13 +44,13 @@ dependencies = [
 
 [project.optional-dependencies]
 tests = [
-    "pydantic-settings==2.16.3",
+    "pydantic-settings==2.16.4",
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
     "pytest-cov==7.1.0",
     "pytest-mock==3.17.0",
     "mcp==2.3.0",
-    "fastmcp==4.2.6",
+    "fastmcp==4.2.7",
 ]
 doc = [
     "Sphinx==9.1.1",
@@ -61,14 +61,14 @@ doc = [
     "jupyter_sphinx==0.5.3",
     "numpy==2.5.5",
     "numpydoc==1.11.0",
-    "pandas==3.1.1",
+    "pandas==3.1.2",
     "parse==1.22.4",
-    "pydantic-settings==2.16.3",
+    "pydantic-settings==2.16.4",
     "pypandoc==1.17",
     "pytest-sphinx==0.7.1",
-    "regex==2026.11.25",
+    "regex==2026.12.2",
     "sphinx-autobuild==2025.8.25",
-    "sphinx-autodoc-typehints==3.17.7",
+    "sphinx-autodoc-typehints==3.17.8",
     "sphinx-copybutton==0.5.2",
     "sphinx-notfound-page==1.1.0",
     "sphinx-gallery==0.22.1",
