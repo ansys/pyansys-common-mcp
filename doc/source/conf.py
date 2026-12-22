@@ -84,6 +84,17 @@ intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
 }
 
+# Mermaid diagram configuration
+# The LaTeX (PDF) builder cannot run Mermaid diagrams in a browser, so it
+# renders them to images using the mermaid-cli (``mmdc``) tool. ``npx`` runs
+# that tool on demand without requiring it to be installed ahead of time.
+mermaid_cmd = "npx --yes --package=@mermaid-js/mermaid-cli@11.17.0 mmdc"
+
+# sphinx-design configuration
+# Use the FontAwesome 5 LaTeX package so that ``:fa:`` icons used in grids
+# and cards (for example in "index.rst") are rendered in the PDF output.
+sd_fontawesome_latex = "fontawesome5"
+
 # numpydoc configuration
 numpydoc_show_class_members = False
 numpydoc_xref_param_type = True
