@@ -9,6 +9,98 @@ This document contains the release notes for the PyAnsys Common MCP project.
 
 .. towncrier release notes start
 
+`0.4.0 <https://github.com/ansys/pyansys-common-mcp/releases/tag/v0.4.0>`_ - December 22, 2026
+==============================================================================================
+
+.. tab-set::
+
+
+  .. tab-item:: Added
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Hide-worker-frames-in-tracebacks
+          - `#242 <https://github.com/ansys/pyansys-common-mcp/pull/242>`_
+
+
+  .. tab-item:: Fixed
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Use interactive interpreter to avoid parsing python code
+          - `#229 <https://github.com/ansys/pyansys-common-mcp/pull/229>`_
+
+
+  .. tab-item:: Documentation
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CONTRIBUTORS.md with the latest contributors
+          - `#220 <https://github.com/ansys/pyansys-common-mcp/pull/220>`_, `#233 <https://github.com/ansys/pyansys-common-mcp/pull/233>`_
+
+
+  .. tab-item:: Dependencies
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Bump the pip-deps group with 4 updates
+          - `#208 <https://github.com/ansys/pyansys-common-mcp/pull/208>`_
+
+        * - Bump the pre-commit-hooks-deps group with 2 updates
+          - `#209 <https://github.com/ansys/pyansys-common-mcp/pull/209>`_, `#210 <https://github.com/ansys/pyansys-common-mcp/pull/210>`_, `#218 <https://github.com/ansys/pyansys-common-mcp/pull/218>`_, `#243 <https://github.com/ansys/pyansys-common-mcp/pull/243>`_
+
+        * - Bump the action-deps group across 1 directory with 2 updates
+          - `#211 <https://github.com/ansys/pyansys-common-mcp/pull/211>`_
+
+        * - Bump the pip-deps group across 1 directory with 6 updates
+          - `#219 <https://github.com/ansys/pyansys-common-mcp/pull/219>`_
+
+        * - Bump the action-deps group across 1 directory with 11 updates
+          - `#226 <https://github.com/ansys/pyansys-common-mcp/pull/226>`_
+
+        * - Bump the pre-commit-hooks-deps group across 1 directory with 4 updates
+          - `#230 <https://github.com/ansys/pyansys-common-mcp/pull/230>`_
+
+        * - Bump the pip-deps group across 1 directory with 13 updates
+          - `#232 <https://github.com/ansys/pyansys-common-mcp/pull/232>`_
+
+        * - Bump the pip-deps group with 3 updates
+          - `#236 <https://github.com/ansys/pyansys-common-mcp/pull/236>`_, `#244 <https://github.com/ansys/pyansys-common-mcp/pull/244>`_
+
+        * - Bump the action-deps group with 10 updates
+          - `#237 <https://github.com/ansys/pyansys-common-mcp/pull/237>`_
+
+        * - Bump https://github.com/crate-ci/typos from v1.53.0 to 5.0.8 in the pre-commit-hooks-deps group
+          - `#238 <https://github.com/ansys/pyansys-common-mcp/pull/238>`_
+
+        * - Bump the pip-deps group with 5 updates
+          - `#239 <https://github.com/ansys/pyansys-common-mcp/pull/239>`_
+
+
+  .. tab-item:: Maintenance
+
+    .. list-table::
+        :header-rows: 0
+        :widths: auto
+
+        * - Update CHANGELOG for v0.3.6
+          - `#206 <https://github.com/ansys/pyansys-common-mcp/pull/206>`_
+
+        * - Bump ansys/actions to v11.1.3
+          - `#217 <https://github.com/ansys/pyansys-common-mcp/pull/217>`_
+
+        * - Freeze hook versions in the \`\`.pre-commit-config.yaml\`\` file
+          - `#234 <https://github.com/ansys/pyansys-common-mcp/pull/234>`_
+
+
 `0.3.6 <https://github.com/ansys/pyansys-common-mcp/releases/tag/v0.3.6>`_ - October 05, 2026
 =============================================================================================
 
