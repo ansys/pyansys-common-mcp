@@ -81,13 +81,22 @@ jobs:
 
   docs:
     name: "Build documentation"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-
     needs: [tests]
     permissions:
       contents: read
     steps:
       - name: "Checkout code"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+
+      - name: "Allow unprivileged user namespaces for the Chromium sandbox"
+        # The PDF build renders Mermaid diagrams with mermaid-cli, which launches a
+        # headless Chromium via Puppeteer. Ubuntu 23.10+ runners restrict unprivileged
+        # user namespaces through AppArmor, which breaks Chromium's sandbox and makes
+        # the render fail with "No usable sandbox!". This re-enables them for the job
+        # instead of disabling Chromium's sandbox with --no-sandbox.
+        # See: https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
 
       - name: "Run Ansys documentation building action"
         uses: ansys/actions/doc-build@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
