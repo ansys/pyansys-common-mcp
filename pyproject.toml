@@ -50,7 +50,7 @@ tests = [
     "pytest-cov==7.1.0",
     "pytest-mock==3.17.0",
     "mcp==2.3.0",
-    "fastmcp==4.2.9",
+    "fastmcp[tasks]==4.2.9",
 ]
 doc = [
     "Sphinx==9.1.1",

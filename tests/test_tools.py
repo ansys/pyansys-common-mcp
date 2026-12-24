@@ -16,12 +16,16 @@
 
 """Unit tests for tools module."""
 
+from contextlib import asynccontextmanager
 import json
 from unittest.mock import MagicMock
 
+from fastmcp import Client, Context, FastMCP
+from fastmcp_tasks import TasksExtension, call_tool_task
 from mcp.types import ImageContent, TextContent
 import pytest
 
+from ansys.common.mcp.context import PyAnsysBaseAppContext
 from ansys.common.mcp.tools import create_custom_plot, execute_python_code
 
 # ============================================================================
@@ -778,3 +782,58 @@ class TestCreateCustomPlotImageContent:
         # Verify whitespace is trimmed
         image_content = result[1]
         assert image_content.data == base64_data
+
+
+# ============================================================================
+# Background task Tests
+# ============================================================================
+
+
+class TestBackgroundTask:
+    """Test the tools in a FastMCP background task, where ``request_context`` is None."""
+
+    @pytest.fixture
+    def server(self):
+        """FastMCP server with tasks enabled and a mocked persistent Python session."""
+        session = MagicMock()
+        session.execute.return_value = {
+            "success": True,
+            "stdout": "data:image/png;base64,abc123",
+            "stderr": "",
+        }
+
+        @asynccontextmanager
+        async def lifespan(server):
+            yield PyAnsysBaseAppContext(python_session=session)
+
+        server = FastMCP(lifespan=lifespan)
+        server.add_extension(TasksExtension())
+
+        @server.tool(task=True)
+        async def run_code(ctx: Context) -> str:
+            return await execute_python_code(ctx, "print('hi')")
+
+        @server.tool(task=True)
+        async def plot(ctx: Context) -> list:
+            return create_custom_plot(ctx, "plt.plot([1, 2, 3])")
+
+        return server
+
+    async def test_execute_python_code_in_background_task(self, server):
+        """Test execute_python_code reads the session from the server context."""
+        async with Client(server) as client:
+            task = await call_tool_task(client, "run_code", {})
+            result = await task.result()
+
+        output = json.loads(result.content[0].text)
+        assert output["success"] is True
+        assert output["stdout"] == "data:image/png;base64,abc123"
+
+    async def test_create_custom_plot_in_background_task(self, server):
+        """Test create_custom_plot reads the session from the server context."""
+        async with Client(server) as client:
+            task = await call_tool_task(client, "plot", {})
+            result = await task.result()
+
+        assert isinstance(result.content[1], ImageContent)
+        assert result.content[1].data == "abc123"
