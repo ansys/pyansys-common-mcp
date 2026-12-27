@@ -33,6 +33,14 @@ from ansys.common.mcp.helpers import (
 from mcp.types import ImageContent, TextContent
 
 
+def _get_lifespan_context(ctx: Context) -> Any:
+    """Resolve the application context for requests and background tasks."""
+    request_context = ctx.request_context
+    if request_context is None:
+        return ctx.lifespan_context
+    return request_context.lifespan_context
+
+
 async def execute_python_code(
     ctx: Context,
     code: str,
@@ -90,8 +98,7 @@ async def execute_python_code(
     Automatically adds rule like: ``{"Division Operations": ["Do not divide by zero"]}``
 
     """
-    app_context = ctx.request_context.lifespan_context
-    session = app_context.python_session
+    session = _get_lifespan_context(ctx).python_session
 
     if session is None:
         return json.dumps(
@@ -106,7 +113,7 @@ async def execute_python_code(
         # Sanitize the input code to remove problematic Unicode characters
         sanitized_code = _sanitize_output(code)
 
-        logger.info(f"Executing Python code in persistent session:\n{sanitized_code}")
+        logger.debug(f"Executing Python code in persistent session:\n{sanitized_code}")
 
         # no_output_timeout cannot exceed the overall timeout, so extend timeout to match
         if no_output_timeout is not None and no_output_timeout > float(timeout):
@@ -234,7 +241,7 @@ def create_custom_plot(
         create_custom_plot(ctx, plot_code, plot_type="matplotlib")
 
     """
-    session = ctx.request_context.lifespan_context.python_session
+    session = _get_lifespan_context(ctx).python_session
 
     if session is None:
         return [

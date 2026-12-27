@@ -16,8 +16,61 @@
 
 """Tests for context module."""
 
+import asyncio
+import json
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
 from ansys.common.mcp.context import PyAnsysBaseAppContext
 from ansys.common.mcp.helpers import PersistentPythonSession
+from ansys.common.mcp.tools import create_custom_plot, execute_python_code
+
+
+class TestToolLifespanContext:
+    """Test application context resolution for Python session tools."""
+
+    def test_execute_python_code_in_background_task(self):
+        """Use the server lifespan context when no request exists."""
+        session = MagicMock()
+        session.execute.return_value = {"success": True, "stdout": "hi", "stderr": ""}
+        ctx = SimpleNamespace(
+            request_context=None,
+            lifespan_context=PyAnsysBaseAppContext(python_session=session),
+        )
+
+        result = json.loads(asyncio.run(execute_python_code(ctx, "print('hi')")))
+
+        assert result["success"] is True
+        assert result["stdout"] == "hi"
+        session.execute.assert_called_once_with("print('hi')", timeout=60)
+
+    def test_create_custom_plot_in_background_task_without_session(self):
+        """Return the existing missing-session response for background tasks."""
+        ctx = SimpleNamespace(
+            request_context=None,
+            lifespan_context=PyAnsysBaseAppContext(),
+        )
+
+        result = create_custom_plot(ctx, "pass")
+
+        assert isinstance(result, list)
+        assert "No Python session available" in result[0].text
+
+    def test_request_context_takes_precedence(self):
+        """Use the request lifespan context when both contexts exist."""
+        session = MagicMock()
+        session.execute.return_value = {"success": True, "stdout": "", "stderr": ""}
+        ctx = SimpleNamespace(
+            request_context=SimpleNamespace(
+                lifespan_context=PyAnsysBaseAppContext(python_session=session),
+            ),
+            lifespan_context=PyAnsysBaseAppContext(),
+        )
+
+        result = json.loads(asyncio.run(execute_python_code(ctx, "pass")))
+
+        assert result["success"] is True
+        session.execute.assert_called_once_with("pass", timeout=60)
 
 
 class TestPyAnsysBaseAppContext:
